@@ -80,6 +80,18 @@ packaging.
 Note that `%autochangelog` reads `changelog` from git, not from the working
 tree, so entries only take effect once committed.
 
+The changelog is kept short on purpose. `%autochangelog` uses the contents of
+`changelog` as of the last commit that changed it, and adds one entry for each
+later commit. A commit that rewrites `changelog` adds no entry for itself, so
+that is how the history is summarized. The release still counts every commit
+since the last Version change.
+
+To keep it summarized, make rewriting `changelog` the last commit before a
+build. Run `rpmautospec calculate-release` and add one to get the
+version-release for the new entry. Avoid `[skip changelog]` for this: the
+commit still bumps the release, so the newest entry ends up behind the
+package's version-release and rpmlint reports incoherent-version-in-changelog.
+
 ```sh
 copr-cli add-package-scm aws-lc --name aws-lc \
   --clone-url <public clone url> --commit <branch> \
