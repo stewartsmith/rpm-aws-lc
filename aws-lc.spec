@@ -264,7 +264,15 @@ BuildRequires: openssl-devel
 # load the module, and only that openssl-libs owns %%{_libdir}/ossl-modules,
 # so another architecture's openssl-libs on a multilib system must not
 # satisfy this.
-Requires: openssl-libs%{?_isa}
+#
+# >= 3.5: upstream gives no reason for its 3.5 minimum, but the code supplies
+# one. OSSL_FUNC_DIGEST_COPYCTX (internal/frontend/digests.h) first appears in
+# OpenSSL 3.5.0's headers; everything else the provider uses is from 3.4 or
+# earlier. An older OpenSSL might still load the module and skip the entry it
+# does not recognize, but that is untested and not supported upstream, so
+# require what it is built and tested against. The epoch is 1 on Fedora and
+# Amazon Linux; without it the comparison would be wrong.
+Requires: openssl-libs%{?_isa} >= 1:3.5
 Requires: %{name}-libs%{?_isa} = %{?epoch:%{epoch}:}%{version}-%{release}
 
 %description provider
