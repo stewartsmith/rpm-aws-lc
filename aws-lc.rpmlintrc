@@ -1,0 +1,22 @@
+# rpmlint filters for aws-lc. Each one is a finding that has been checked and
+# is expected; the reasoning is in aws-lc.spec next to the line it concerns.
+# Use: rpmlint -r aws-lc.rpmlintrc aws-lc.spec *.rpm
+
+# Not filtered: rpmlint on the installed packages reports
+# undefined-non-weak-symbol for the OSSL_PARAM_* symbols in awslc.so, which
+# upstream leaves undefined by design (see the comment above
+# "Requires: openssl-libs" in the spec). rpmlint never reports it when run on
+# RPM files, and a filter that goes unused is itself an error
+# (unused-rpmlintrc-filter).
+
+# Upstream ships no man pages for the tools; see the comment in %files.
+addFilter(r"aws-lc\.\S+: W: no-manual-page-for-binary aws-lc-(bssl|openssl|c_rehash)")
+
+# The base package (tools) and -provider (one module and its config) ship only
+# %license files. The documentation is in -devel and -doc.
+addFilter(r"aws-lc(-provider)?\.\S+: W: no-documentation")
+
+# Spelling false positives: library and tool names, and the "html" in
+# headers.html, a path in the -doc description.
+addFilter(r"W: spelling-error \('(awslc|libssl|openssl|symlinks|html)'")
+addFilter(r"W: spelling-error \(\"upstream's\"")

@@ -265,7 +265,7 @@ Summary: AWS-LC provider for OpenSSL
 # side is compiled against OpenSSL's headers only; upstream's
 # provider/CMakeLists.txt refuses anything older than OpenSSL 3.5.
 BuildRequires: openssl-devel
-# This explicit dependency is deliberate (rpmlint: explicit-lib-dependency).
+# This explicit dependency is deliberate.
 # The module links only libcrypto-awslc. The few OpenSSL core symbols it calls
 # (OSSL_PARAM_locate, OSSL_PARAM_set_*) are left undefined by upstream design
 # and bind at load time to whichever libcrypto loaded the module (rpmlint:
