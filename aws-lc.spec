@@ -186,6 +186,9 @@ go run util/all_tests.go -build-dir %{_vpath_builddir}
 %license LICENSE
 %license NOTICE
 
+# Upstream ships no man pages for any of these tools (rpmlint:
+# no-manual-page-for-binary). aws-lc-openssl and aws-lc-bssl list their
+# commands with -help; aws-lc-c_rehash wraps "aws-lc-openssl rehash".
 %{_bindir}/aws-lc-openssl
 %{_bindir}/aws-lc-bssl
 %{_bindir}/aws-lc-c_rehash
