@@ -260,8 +260,11 @@ BuildRequires: openssl-devel
 # awslc_provider_linkage_test exists to rule out. So rpm generates no
 # dependency on OpenSSL, and one is declared here. openssl-libs also owns
 # %%{_libdir}/ossl-modules and %%{_sysconfdir}/pki/tls/openssl.d, which this
-# package installs into.
-Requires: openssl-libs
+# package installs into. %%{?_isa}: only a same-architecture libcrypto can
+# load the module, and only that openssl-libs owns %%{_libdir}/ossl-modules,
+# so another architecture's openssl-libs on a multilib system must not
+# satisfy this.
+Requires: openssl-libs%{?_isa}
 Requires: %{name}-libs%{?_isa} = %{?epoch:%{epoch}:}%{version}-%{release}
 
 %description provider
