@@ -321,6 +321,12 @@ to the default provider for anything AWS-LC does not provide.
 # preference rather than a requirement, so anything it does not implement
 # falls through to OpenSSL's default provider. noreplace keeps an
 # administrator's edits, for example removing "activate = 1" to opt out.
+#
+# Possible change: move this snippet into its own subpackage that requires
+# -provider, so installing the module alone changes nothing and enabling it is
+# a separate, deliberate install. Fedora's pkcs11-provider also activates
+# itself from openssl.d, but it sets no default_properties, so it only handles
+# pkcs11: URIs instead of taking over every lookup the way this snippet does.
 %config(noreplace) %{_sysconfdir}/pki/tls/openssl.d/aws-lc-provider.cnf
 
 %package doc
