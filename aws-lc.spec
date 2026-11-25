@@ -205,6 +205,14 @@ Requires: crypto-policies >= 20260811-1
 %endif
 
 # Compiled into libcrypto/libssl. The other third_party/ trees are test-only.
+#
+# jitterentropy is packaged in Fedora, but the system copy cannot be used.
+# CPU Jitter is AWS-LC's validated entropy source and the root of its tree DRBG,
+# so its objects are linked into libcrypto (crypto/CMakeLists.txt). There is no
+# build option to use an external library; the only alternative,
+# DISABLE_CPU_JITTER_ENTROPY, is rejected for FIPS builds and leaves randomness
+# with a single entropy source. Upstream also carries local changes to the
+# imported copy (third_party/jitterentropy/README.md).
 Provides: bundled(fiat-crypto)
 Provides: bundled(jitterentropy)
 Provides: bundled(mldsa-native)
