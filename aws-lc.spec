@@ -139,9 +139,12 @@ mkdir -p html-doc
 rm -rf %{buildroot}%{_libdir}/crypto/cmake
 rm -rf %{buildroot}%{_libdir}/ssl/cmake
 
+# Unsuffixed names for aws-lc-sys to find through aws-lc.pc (see the
+# pkgconfig-awslc-libdir patch). Relative, so they resolve inside a sysroot or
+# chroot too, and rpmbuild does not warn about absolute symlinks.
 mkdir -p %{buildroot}%{_libdir}/aws-lc
-ln -sf %{_libdir}/libcrypto-awslc.so %{buildroot}%{_libdir}/aws-lc/libcrypto.so
-ln -sf %{_libdir}/libssl-awslc.so %{buildroot}%{_libdir}/aws-lc/libssl.so
+ln -sf ../libcrypto-awslc.so %{buildroot}%{_libdir}/aws-lc/libcrypto.so
+ln -sf ../libssl-awslc.so %{buildroot}%{_libdir}/aws-lc/libssl.so
 
 %if %{with rust_bindings}
 mv %{buildroot}%{_includedir}/rust_wrapper.h %{buildroot}%{_includedir}/aws-lc/
