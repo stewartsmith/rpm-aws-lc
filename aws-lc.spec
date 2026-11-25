@@ -28,7 +28,7 @@
 Name: aws-lc
 Version: %{awslc_ver_maj}.%{awslc_ver_min}.%{awslc_ver_patch}
 Release: %autorelease
-Summary: AWS-LC cryptographic library
+Summary: Command-line tools for the general-purpose cryptographic library from AWS
 # Derived by auditing the SPDX tags of the files that are compiled (crypto/,
 # ssl/, tool/, tool-openssl/, include/, provider/ and the third_party/ trees
 # that are built), not from upstream's LICENSE summary.
