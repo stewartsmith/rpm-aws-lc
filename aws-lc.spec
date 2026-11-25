@@ -20,6 +20,21 @@
 %bcond_without rust_bindings
 %endif
 
+# Which crypto-policies back-end AWS-LC reads its system policy from.
+# AL2027's crypto-policies (>= 20260811) generates a dedicated aws-lc.config.
+# That generator is an Amazon Linux addition: upstream fedora-crypto-policies has
+# none, so no Fedora release and not AL2023 ships the file. Everywhere else use
+# AWS-LC's own default, the OpenSSL back-end opensslcnf.config, which upstream's
+# parser is written for (ssl/crypto_policy.cc names AL2023 and Fedora) and which
+# every crypto-policies generates. Switch Fedora over once the aws-lc generator
+# is merged into upstream crypto-policies and a Fedora release ships it.
+%if 0%{?amzn} >= 2027
+%global awslc_policy_backend aws-lc
+%global awslc_policy_file %{_sysconfdir}/crypto-policies/back-ends/aws-lc.config
+%else
+%global awslc_policy_backend openssl
+%endif
+
 %if %{awslc_fips}
 # FIPS module boundary detection requires LTO to be disabled.
 %global _lto_cflags %{nil}
@@ -106,8 +121,9 @@ from the Google BoringSSL project and the OpenSSL project.
 # (crypto/libcrypto.map, ssl/libssl.map) automatically.
 #
 # ENABLE_CRYPTO_POLICIES seeds every SSL_CTX from the system crypto-policies
-# OpenSSL back-end. The AWSLC_CRYPTO_POLICY_FILE override points AWS-LC at the
-# dedicated aws-lc.config back-end that newer crypto-policies generated.
+# back-end (see awslc_policy_backend above). Without AWSLC_CRYPTO_POLICY_FILE,
+# AWS-LC reads /etc/crypto-policies/back-ends/opensslcnf.config; on AL2027 the
+# override points it at the dedicated aws-lc.config instead.
 %cmake \
     -DCMAKE_BUILD_TYPE=Release \
     -DFIPS=%{awslc_fips} \
@@ -116,7 +132,7 @@ from the Google BoringSSL project and the OpenSSL project.
     -DENABLE_DIST_PKG=1 \
     -DENABLE_DIST_PKG_OPENSSL_SHIM=0 \
     -DENABLE_CRYPTO_POLICIES=1 \
-    -DAWSLC_CRYPTO_POLICY_FILE="/etc/crypto-policies/back-ends/aws-lc.config" \
+    %{?awslc_policy_file:-DAWSLC_CRYPTO_POLICY_FILE="%{awslc_policy_file}"} \
     -DDISABLE_GO=0 \
     -DDISABLE_PERL=0 \
     -DBUILD_TESTING=1 \
@@ -195,13 +211,14 @@ go run util/all_tests.go -build-dir %{_vpath_builddir}
 
 %package libs
 Summary: AWS-LC shared libraries
-# 20260811 is the first crypto-policies to generate the aws-lc.config back-end.
-# AL2023's crypto-policies predates it; without the file AWS-LC falls back to
-# its built-in defaults, so do not make -libs uninstallable there.
-%if 0%{?amzn} == 2023
-Requires: crypto-policies
-%else
+# The back-end file AWS-LC reads comes from crypto-policies. 20260811 is the
+# first AL2027 crypto-policies to generate aws-lc.config. Every crypto-policies
+# generates opensslcnf.config, so the OpenSSL back-end needs no minimum version.
+# If the file is missing anyway, AWS-LC keeps its built-in defaults.
+%if "%{awslc_policy_backend}" == "aws-lc"
 Requires: crypto-policies >= 20260811-1
+%else
+Requires: crypto-policies
 %endif
 
 # Compiled into libcrypto/libssl. The other third_party/ trees are test-only.
