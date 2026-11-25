@@ -29,13 +29,35 @@ Name: aws-lc
 Version: %{awslc_ver_maj}.%{awslc_ver_min}.%{awslc_ver_patch}
 Release: %autorelease
 Summary: AWS-LC cryptographic library
-# Derived by auditing the compiled trees, not from upstream's LICENSE summary,
-# which names three licenses that do not apply to what we build. OpenSSL and
-# SSLeay-standalone: AWS-LC relicensed all OpenSSL-derived code to Apache-2.0,
-# and the Eric Young cryptsoft lines are copyright attributions, not grants.
-# CC0-1.0: the files upstream attributes it to are Apache-2.0 and ISC. MIT comes
-# from third_party/fiat and BSD-3-Clause from third_party/jitterentropy; the
-# public domain files are md5-x86_64.pl and poly1305_arm_asm.S.
+# Derived by auditing the SPDX tags of the files that are compiled (crypto/,
+# ssl/, tool/, tool-openssl/, include/, provider/ and the third_party/ trees
+# that are built), not from upstream's LICENSE summary.
+#
+# AND, not OR: upstream's LICENSE says each part "retains their original
+# licensing", so the binaries are under all of these licenses at once.
+#
+# - Apache-2.0, ISC: AWS-LC's own code and code derived from BoringSSL. The
+#   choices offered in file headers (Apache-2.0 OR ISC; mlkem-native and
+#   mldsa-native "... OR MIT"; s2n-bignum "... OR MIT-0") are all met by
+#   these two, so they add nothing.
+# - MIT: third_party/fiat.
+# - BSD-3-Clause: third_party/jitterentropy, which is dual-licensed under
+#   BSD-3-Clause or GPL-2.0. Upstream's LICENSE records that Amazon elects
+#   BSD-3-Clause and not GPL-2.0.
+# - LicenseRef-Fedora-Public-Domain: md5-x86_64.pl and poly1305_arm_asm.S,
+#   which are public-domain dedications rather than CC0 grants.
+#
+# Named in upstream's LICENSE but not listed here:
+# - OpenSSL, SSLeay-standalone: AWS-LC relicensed all code derived from
+#   OpenSSL to Apache-2.0. The Eric Young cryptsoft lines are copyright
+#   attributions, not license grants.
+# - CC0-1.0: the Keccak and AES files that upstream attributes it to
+#   (keccak.c, sha3.c, keccak1600-armv8.pl, aes_nohw.c) are Apache-2.0
+#   and/or ISC.
+#
+# The top-level LICENSE contains the full text of every license above and the
+# copyright notice of each third-party component, so it is the only license
+# file shipped.
 License: Apache-2.0 AND ISC AND MIT AND BSD-3-Clause AND LicenseRef-Fedora-Public-Domain
 URL: https://github.com/aws/aws-lc
 
