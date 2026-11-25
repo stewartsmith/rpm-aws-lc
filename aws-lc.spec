@@ -246,7 +246,21 @@ not collide with the system OpenSSL headers.
 
 %package provider
 Summary: AWS-LC provider for OpenSSL
+# awslc.so is an OpenSSL provider: a module that OpenSSL's libcrypto dlopen()s
+# so that OpenSSL hands its algorithm implementations to AWS-LC. The interface
+# side is compiled against OpenSSL's headers only; upstream's
+# provider/CMakeLists.txt refuses anything older than OpenSSL 3.5.
 BuildRequires: openssl-devel
+# This explicit dependency is deliberate (rpmlint: explicit-lib-dependency).
+# The module links only libcrypto-awslc. The few OpenSSL core symbols it calls
+# (OSSL_PARAM_locate, OSSL_PARAM_set_*) are left undefined by upstream design
+# and bind at load time to whichever libcrypto loaded the module (rpmlint:
+# undefined-non-weak-symbol). Linking OpenSSL's libcrypto as well would put two
+# libraries exporting the same EVP_* names into one module, which
+# awslc_provider_linkage_test exists to rule out. So rpm generates no
+# dependency on OpenSSL, and one is declared here. openssl-libs also owns
+# %%{_libdir}/ossl-modules and %%{_sysconfdir}/pki/tls/openssl.d, which this
+# package installs into.
 Requires: openssl-libs
 Requires: %{name}-libs%{?_isa} = %{?epoch:%{epoch}:}%{version}-%{release}
 
@@ -258,6 +272,13 @@ to the default provider for anything AWS-LC does not provide.
 
 %files provider
 %attr(0755,root,root) %{_libdir}/ossl-modules/awslc.so
+# Installing this package turns the provider on for every OpenSSL user on the
+# system: openssl-libs includes openssl.d/*.cnf from its default openssl.cnf.
+# The snippet activates both awslc and default, and sets
+# "default_properties = ?provider=awslc". The leading "?" makes AWS-LC a
+# preference rather than a requirement, so anything it does not implement
+# falls through to OpenSSL's default provider. noreplace keeps an
+# administrator's edits, for example removing "activate = 1" to opt out.
 %config(noreplace) %{_sysconfdir}/pki/tls/openssl.d/aws-lc-provider.cnf
 
 %package doc
