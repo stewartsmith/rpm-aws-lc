@@ -28,6 +28,12 @@
 # parser is written for (ssl/crypto_policy.cc names AL2023 and Fedora) and which
 # every crypto-policies generates. Switch Fedora over once the aws-lc generator
 # is merged into upstream crypto-policies and a Fedora release ships it.
+#
+# AL2023 is deliberately on the OpenSSL back-end too, although it is Amazon
+# Linux. None of its crypto-policies builds (up to 20260224-1...amzn2023.0.6)
+# ships aws-lc.config, so pointing AWS-LC there would silently drop the system
+# policy. Once an AL2023 crypto-policies generates aws-lc.config, change this
+# test to cover AL2023 and require that version in -libs.
 %if 0%{?amzn} >= 2027
 %global awslc_policy_backend aws-lc
 %global awslc_policy_file %{_sysconfdir}/crypto-policies/back-ends/aws-lc.config
