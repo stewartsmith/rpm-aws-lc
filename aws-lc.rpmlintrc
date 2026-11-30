@@ -17,6 +17,8 @@ addFilter(r"aws-lc\.\S+: W: no-manual-page-for-binary aws-lc-(bssl|openssl|c_reh
 addFilter(r"aws-lc(-provider)?\.\S+: W: no-documentation")
 
 # Spelling false positives: library and tool names, and the "html" in
-# headers.html, a path in the -doc description.
-addFilter(r"W: spelling-error \('(awslc|libssl|openssl|symlinks|html)'")
-addFilter(r"W: spelling-error \(\"upstream's\"")
+# headers.html, a path in the -doc description. The severity is not matched:
+# rpmlint 2.8 and 2.9 (Fedora 44 and 45) report spelling-error as an error,
+# 2.10 (rawhide) as a warning.
+addFilter(r"[WE]: spelling-error \('(awslc|libssl|openssl|symlinks|html)'")
+addFilter(r"[WE]: spelling-error \(\"upstream's\"")
